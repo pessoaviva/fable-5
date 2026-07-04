@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRW Engenharia - Sistema de Gestão</title>
+<style>
+  :root{
+    --navy:#131c3a;
+    --navy2:#1b2a52;
+    --navy3:#25355f;
+    --yellow:#f2cf00;
+    --yellow2:#ffdd33;
+    --cell:#e8ebf2;
+    --cell2:#f4f6fa;
+    --white:#ffffff;
+    --danger:#c0392b;
+    --ok:#1e8449;
+    --shadow:0 4px 18px rgba(0,0,0,.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;}
+  body{background:linear-gradient(135deg,#0d142b 0%,#1b2a52 100%);min-height:100vh;color:#222;}
+
+  /* ============ LOGIN ============ */
+  #telaLogin{display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:24px;}
+  .login-card{background:var(--white);border-radius:14px;box-shadow:var(--shadow);padding:40px 44px;width:380px;max-width:92vw;}
+  .login-card h1{color:var(--navy);font-size:1.5rem;text-align:center;margin-bottom:4px;letter-spacing:1px;}
+  .login-card .sub{color:#777;text-align:center;font-size:.85rem;margin-bottom:24px;}
+  .logo-box{width:110px;height:110px;border-radius:50%;margin:0 auto 18px;background:linear-gradient(135deg,var(--yellow),#e0a800);display:flex;align-items:center;justify-content:center;font-size:52px;box-shadow:var(--shadow);overflow:hidden;}
+  .logo-box img{width:100%;height:100%;object-fit:cover;}
+  .campo{margin-bottom:16px;}
+  .campo label{display:block;font-size:.8rem;font-weight:700;color:var(--navy);text-transform:uppercase;margin-bottom:5px;letter-spacing:.5px;}
+  .campo input,.campo select,.campo textarea{width:100%;padding:11px 13px;border:2px solid #d7dbe6;border-radius:8px;font-size:.95rem;background:var(--cell2);transition:border .15s;}
+  .campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--yellow);}
+  .btn{display:inline-block;border:none;border-radius:8px;padding:11px 22px;font-size:.9rem;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;transition:filter .15s, transform .05s;}
+  .btn:active{transform:scale(.98);}
+  .btn:hover{filter:brightness(1.08);}
+  .btn-primario{background:var(--navy);color:var(--yellow);width:100%;}
+  .btn-amarelo{background:var(--yellow);color:var(--navy);}
+  .btn-claro{background:#d7dbe6;color:var(--navy);}
+  .btn-vermelho{background:var(--danger);color:#fff;}
+  .btn-verde{background:var(--ok);color:#fff;}
+  .btn-mini{padding:5px 10px;font-size:.72rem;border-radius:6px;}
+  .erro-login{color:var(--danger);font-size:.85rem;text-align:center;margin-top:10px;min-height:18px;font-weight:600;}
+
+  /* ============ APP ============ */
+  #app{display:none;min-height:100vh;}
+  header.topo{background:var(--navy);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);position:sticky;top:0;z-index:50;}
+  .topo-marca{display:flex;align-items:center;gap:14px;}
+  .topo-marca .mini-logo{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--yellow),#e0a800);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;}
+  .topo-marca h2{color:#fff;font-size:1.15rem;letter-spacing:1px;}
+  .topo-marca h2 span{color:var(--yellow);}
+  nav.menu{display:flex;gap:8px;}
+  nav.menu button{background:transparent;border:2px solid transparent;color:#cfd6e8;padding:9px 20px;border-radius:8px;font-weight:700;cursor:pointer;font-size:.88rem;text-transform:uppercase;letter-spacing:.5px;}
+  nav.menu button:hover{color:#fff;border-color:var(--navy3);}
+  nav.menu button.ativo{background:var(--yellow);color:var(--navy);}
+  .topo-user{display:flex;align-items:center;gap:12px;color:#cfd6e8;font-size:.85rem;}
+  main{padding:26px;max-width:1400px;margin:0 auto;}
+
+  .painel{background:var(--white);border-radius:12px;box-shadow:var(--shadow);padding:24px;margin-bottom:22px;}
+  .painel-titulo{background:var(--navy);color:#fff;text-align:center;font-weight:800;letter-spacing:1px;padding:12px;border-radius:8px 8px 0 0;font-size:1.05rem;text-transform:uppercase;}
+  .painel-sub{background:var(--yellow);color:var(--navy);text-align:center;font-weight:800;padding:7px;font-size:.85rem;text-transform:uppercase;letter-spacing:.5px;}
+  .linha-acoes{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;align-items:center;}
+  .grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+  h3.sec{color:var(--navy);margin:18px 0 10px;font-size:1rem;text-transform:uppercase;letter-spacing:.5px;border-left:5px solid var(--yellow);padding-left:10px;}
+
+  /* tabela estilo excel (foto) */
+  .tab-excel{width:100%;border-collapse:collapse;font-size:.85rem;}
+  .tab-excel thead th{background:var(--yellow);color:var(--navy);font-weight:800;text-transform:uppercase;padding:8px 10px;border:2px solid var(--navy);font-size:.78rem;letter-spacing:.5px;}
+  .tab-excel tbody td{border:1px solid #b9c0d4;padding:6px 9px;background:var(--cell2);}
+  .tab-excel tbody tr:nth-child(even) td{background:var(--cell);}
+  .tab-excel .lin-total td{background:var(--navy)!important;color:var(--yellow);font-weight:800;text-transform:uppercase;border-color:var(--navy);}
+  .tab-excel input,.tab-excel select{width:100%;border:none;background:transparent;font-size:.85rem;padding:3px;}
+  .tab-excel input:focus,.tab-excel select:focus{outline:2px solid var(--yellow);background:#fff;}
+  .faixa-navy{background:var(--navy);color:#fff;font-weight:800;text-transform:uppercase;padding:8px 12px;font-size:.82rem;letter-spacing:.5px;}
+
+  /* cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px;}
+  .card{background:var(--cell2);border:2px solid #d7dbe6;border-radius:10px;padding:18px;cursor:pointer;transition:border .15s, transform .1s;}
+  .card:hover{border-color:var(--yellow);transform:translateY(-2px);}
+  .card h4{color:var(--navy);font-size:1.05rem;margin-bottom:6px;}
+  .card p{font-size:.83rem;color:#666;margin-bottom:3px;}
+  .card .valor{color:var(--ok);font-weight:800;font-size:1.05rem;}
+
+  /* abas internas do contrato */
+  .abas{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap;}
+  .abas button{background:var(--cell);border:none;padding:10px 20px;border-radius:8px 8px 0 0;font-weight:700;color:var(--navy);cursor:pointer;text-transform:uppercase;font-size:.8rem;letter-spacing:.5px;border-bottom:3px solid transparent;}
+  .abas button.ativa{background:var(--navy);color:var(--yellow);border-bottom-color:var(--yellow);}
+
+  /* planilha (grade) */
+  .grade-wrap{overflow:auto;max-height:520px;border:2px solid var(--navy);border-radius:6px;}
+  table.grade{border-collapse:collapse;table-layout:fixed;}
+  table.grade th{background:var(--navy);color:var(--yellow);font-size:.72rem;padding:5px 8px;border:1px solid var(--navy3);min-width:96px;position:sticky;top:0;z-index:2;}
+  table.grade th.rot-lin{min-width:40px;width:40px;left:0;z-index:3;position:sticky;}
+  table.grade td{border:1px solid #b9c0d4;padding:0;background:#fff;}
+  table.grade td input{width:100%;min-width:96px;border:none;padding:6px 7px;font-size:.82rem;background:transparent;}
+  table.grade td input:focus{outline:2px solid var(--yellow);background:#fffbe0;}
+  table.grade td.celula-formula input{color:#0b5394;font-weight:600;}
+  .dica{font-size:.75rem;color:#888;margin-top:6px;}
+
+  .lista-anexos{list-style:none;margin-top:10px;}
+  .lista-anexos li{display:flex;align-items:center;gap:10px;background:var(--cell2);border:1px solid #d7dbe6;border-radius:6px;padding:7px 12px;margin-bottom:6px;font-size:.85rem;}
+  .lista-anexos li a{color:var(--navy);font-weight:700;text-decoration:none;}
+  .lista-anexos li a:hover{text-decoration:underline;}
+
+  .tag{display:inline-block;background:var(--navy);color:var(--yellow);border-radius:20px;padding:3px 12px;font-size:.72rem;font-weight:700;text-transform:uppercase;}
+  .vazio{color:#999;text-align:center;padding:26px;font-size:.9rem;}
+
+  /* financeiro */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px;}
+  .kpi{background:var(--navy);border-radius:10px;padding:18px;text-align:center;}
+  .kpi .rotulo{color:#9fb0d8;font-size:.72rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .kpi .num{color:var(--yellow);font-size:1.5rem;font-weight:800;}
+  .barra-wrap{background:var(--cell);border-radius:20px;height:22px;overflow:hidden;margin-top:4px;}
+  .barra{background:linear-gradient(90deg,var(--yellow),#e0a800);height:100%;display:flex;align-items:center;padding-left:10px;font-size:.72rem;font-weight:800;color:var(--navy);white-space:nowrap;border-radius:20px;min-width:36px;}
+
+  /* modal */
+  .modal-fundo{display:none;position:fixed;inset:0;background:rgba(10,15,35,.72);z-index:100;align-items:center;justify-content:center;padding:20px;}
+  .modal-fundo.aberto{display:flex;}
+  .modal{background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:88vh;overflow:auto;box-shadow:var(--shadow);}
+  .modal .m-topo{background:var(--navy);color:var(--yellow);padding:14px 20px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center;border-radius:12px 12px 0 0;}
+  .modal .m-topo button{background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;}
+  .modal .m-corpo{padding:22px;}
+  .modal .m-rodape{padding:14px 22px;border-top:1px solid #e2e5ee;display:flex;justify-content:flex-end;gap:10px;}
+
+  .aviso-fixo{background:#fff8d6;border:1px solid var(--yellow);color:#7a6400;border-radius:8px;padding:10px 14px;font-size:.8rem;margin-bottom:14px;}
+  @media (max-width:760px){
+    header.topo{flex-direction:column;gap:10px;}
+    main{padding:14px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= TELA DE LOGIN ================= -->
+<div id="telaLogin">
+  <div class="login-card">
+    <div class="logo-box" title="Logo provisória - trocar depois">🏗️</div>
+    <h1>BRW ENGENHARIA</h1>
+    <p class="sub">Sistema de Gestão de Obras</p>
+    <form onsubmit="fazerLogin(event)">
+      <div class="campo">
+        <label>Login</label>
+        <input type="text" id="loginUsuario" placeholder="Digite seu login" autocomplete="username" required>
+      </div>
+      <div class="campo">
+        <label>Senha</label>
+        <input type="password" id="loginSenha" placeholder="Digite sua senha" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primario">Entrar</button>
+      <div class="erro-login" id="erroLogin"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <header class="topo">
+    <div class="topo-marca">
+      <div class="mini-logo">🏗️</div>
+      <h2>BRW <span>ENGENHARIA</span></h2>
+    </div>
+    <nav class="menu">
+      <button id="menuContratos" onclick="irPara('contratos')">Contratos</button>
+      <button id="menuAporte" onclick="irPara('aporte')">Aporte</button>
+      <button id="menuFinanceiro" onclick="irPara('financeiro')">Financeiro</button>
+    </nav>
+    <div class="topo-user">
+      <span>👤 <strong id="nomeUsuario"></strong></span>
+      <button class="btn btn-mini btn-claro" onclick="sair()">Sair</button>
+    </div>
+  </header>
+
+  <main id="conteudo"></main>
+</div>
+
+<!-- ================= MODAL GENÉRICO ================= -->
+<div class="modal-fundo" id="modalFundo">
+  <div class="modal">
+    <div class="m-topo"><span id="modalTitulo"></span><button onclick="fecharModal()">✕</button></div>
+    <div class="m-corpo" id="modalCorpo"></div>
+    <div class="m-rodape" id="modalRodape"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   SUPABASE (preparado para quando for configurado)
+   Quando tiver as credenciais, preencha abaixo e adicione o script:
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>
+   e troque a função fazerLogin() para usar supabase.auth.signInWithPassword
+===================================================================== */
+const SUPABASE_URL = "";        // ex: https://xxxx.supabase.co
+const SUPABASE_ANON_KEY = "";   // chave anon do projeto
+
+/* Conta local provisória (enquanto o Supabase não está configurado) */
+const CONTA_LOCAL = { login: "Jefferson", senha: "Construtora" };
+
+/* ===================== BANCO LOCAL (localStorage) ===================== */
+const DB_KEY = "brw_engenharia_db_v1";
+const CATEGORIAS_PADRAO = [
+  "Contas a pagar","Contas pagas","Despesas extras","Banco",
+  "Despesas escritório","Despesas de equipamentos","Despesas material"
+];
+const FUNCOES = ["Servente","Pedreiro","Mestre de obras"];
+
+let db = carregarDB();
+function carregarDB(){
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){ console.warn("Falha ao ler banco local:", e); }
+  return { contratos: [], aportes: [] };
+}
+function salvarDB(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+/* ===================== UTIL ===================== */
+function brl(n){
+  n = Number(n)||0;
+  return n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+function dataBR(iso){
+  if(!iso) return "-";
+  const [a,m,d] = iso.split("-");
+  return `${d}/${m}/${a}`;
+}
+function esc(s){
+  return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function hojeISO(){ return new Date().toISOString().slice(0,10); }
+
+/* ===================== LOGIN ===================== */
+function fazerLogin(ev){
+  ev.preventDefault();
+  const u = document.getElementById("loginUsuario").value.trim();
+  const s = document.getElementById("loginSenha").value;
+  const erro = document.getElementById("erroLogin");
+
+  // >>> Quando o Supabase estiver configurado, substituir este bloco
+  //     por: await supabase.auth.signInWithPassword({email, password})
+  if(u === CONTA_LOCAL.login && s === CONTA_LOCAL.senha){
+    sessionStorage.setItem("brw_usuario", u);
+    entrarNoSistema(u);
+  }else{
+    erro.textContent = "Login ou senha incorretos.";
+  }
+}
+function entrarNoSistema(usuario){
+  document.getElementById("telaLogin").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("nomeUsuario").textContent = usuario;
+  irPara("contratos");
+}
+function sair(){
+  sessionStorage.removeItem("brw_usuario");
+  location.reload();
+}
+// mantém logado se recarregar a página
+window.addEventListener("load", ()=>{
+  const u = sessionStorage.getItem("brw_usuario");
+  if(u) entrarNoSistema(u);
+});
+
+/* ===================== NAVEGAÇÃO ===================== */
+let telaAtual = "contratos";
+let contratoAberto = null;   // id do contrato aberto
+let abaContrato = "contribuintes";
+let planilhaAberta = null;   // id da planilha aberta dentro do contrato
+
+function irPara(tela){
+  telaAtual = tela;
+  contratoAberto = null;
+  planilhaAberta = null;
+  ["contratos","aporte","financeiro"].forEach(t=>{
+    document.getElementById("menu"+t[0].toUpperCase()+t.slice(1)).classList.toggle("ativo", t===tela);
+  });
+  render();
+}
+function render(){
+  const el = document.getElementById("conteudo");
+  if(telaAtual==="contratos"){
+    el.innerHTML = contratoAberto ? telaContratoDetalhe() : telaContratosLista();
+    if(contratoAberto && abaContrato==="planilha" && planilhaAberta) montarGrade();
+  }
+  else if(telaAtual==="aporte") el.innerHTML = telaAporte();
+  else el.innerHTML = telaFinanceiro();
+}
+
+/* ===================== MODAL ===================== */
+function abrirModal(titulo, corpoHTML, rodapeHTML){
+  document.getElementById("modalTitulo").textContent = titulo;
+  document.getElementById("modalCorpo").innerHTML = corpoHTML;
+  document.getElementById("modalRodape").innerHTML = rodapeHTML||"";
+  document.getElementById("modalFundo").classList.add("aberto");
+}
+function fecharModal(){ document.getElementById("modalFundo").classList.remove("aberto"); }
+
+/* =====================================================================
+   CONTRATOS
+===================================================================== */
+function telaContratosLista(){
+  let cards = db.contratos.map(c=>{
+    const totDesp = totalDespesasContrato(c);
+    return `<div class="card" onclick="abrirContrato('${c.id}')">
+      <h4>📁 ${esc(c.nome)}</h4>
+      <p>Valor do contrato: <span class="valor">${brl(c.valor)}</span></p>
+      <p>Contribuintes: ${c.contribuintes.length} • Planilhas: ${c.planilhas.length}</p>
+      <p>Despesas: ${brl(totDesp)}</p>
+    </div>`;
+  }).join("");
+  if(!cards) cards = `<div class="vazio">Nenhum contrato criado ainda. Clique em "Novo Contrato".</div>`;
+  return `
+  <div class="painel">
+    <div class="painel-titulo">Contratos</div>
+    <div class="linha-acoes" style="margin-top:18px;">
+      <button class="btn btn-amarelo" onclick="modalNovoContrato()">➕ Novo Contrato</button>
+    </div>
+    <div class="cards">${cards}</div>
+  </div>`;
+}
+function modalNovoContrato(){
+  abrirModal("Novo Contrato", `
+    <div class="campo"><label>Nome do contrato / obra</label><input id="ncNome" placeholder="Ex: Obra Escola - Agrovilla"></div>
+    <div class="campo"><label>Valor do contrato (R$)</label><input id="ncValor" type="number" step="0.01" placeholder="0,00"></div>
+  `, `
+    <button class="btn btn-claro" onclick="fecharModal()">Cancelar</button>
+    <button class="btn btn-amarelo" onclick="criarContrato()">Criar</button>
+  `);
+}
+function criarContrato(){
+  const nome = document.getElementById("ncNome").value.trim();
+  const valor = parseFloat(document.getElementById("ncValor").value)||0;
+  if(!nome){ alert("Informe o nome do contrato."); return; }
+  db.contratos.push({
+    id: uid(), nome, valor,
+    contribuintes: [],
+    planilhas: [],
+    anexosPlanilha: [],
+    despesas: { categorias: CATEGORIAS_PADRAO.map(n=>({id:uid(), nome:n, linhas:[]})), anexos: [] },
+    orcamento: { categorias: CATEGORIAS_PADRAO.map(n=>({id:uid(), nome:n, linhas:[]})), anexos: [] }
+  });
+  salvarDB(); fecharModal(); render();
+}
+function abrirContrato(id){
+  contratoAberto = id;
+  abaContrato = "contribuintes";
+  planilhaAberta = null;
+  render();
+}
+function fecharContrato(){
+  contratoAberto = null;
+  render();
+}
+function getContrato(){ return db.contratos.find(c=>c.id===contratoAberto); }
+function excluirContrato(){
+  const c = getContrato();
+  if(!confirm(`Excluir o contrato "${c.nome}" e todos os seus dados?`)) return;
+  db.contratos = db.contratos.filter(x=>x.id!==c.id);
+  salvarDB(); fecharContrato();
+}
+function mudarAba(aba){
+  abaContrato = aba;
+  planilhaAberta = null;
+  render();
+}
+function telaContratoDetalhe(){
+  const c = getContrato();
+  if(!c){ contratoAberto=null; return telaContratosLista(); }
+  let corpo = "";
+  if(abaContrato==="contribuintes") corpo = abaContribuintes(c);
+  else if(abaContrato==="planilha") corpo = abaPlanilha(c);
+  else if(abaContrato==="despesas") corpo = abaDespOrc(c,"despesas","Despesas");
+  else corpo = abaDespOrc(c,"orcamento","Orçamento");
+  return `
+  <div class="painel">
+    <div class="painel-titulo">📁 ${esc(c.nome)}</div>
+    <div class="painel-sub">Valor do contrato: ${brl(c.valor)}</div>
+    <div class="linha-acoes">
+      <button class="btn btn-claro btn-mini" onclick="fecharContrato()">⬅ Fechar Contrato</button>
+      <button class="btn btn-vermelho btn-mini" onclick="excluirContrato()">🗑 Excluir Contrato</button>
+    </div>
+    <div class="abas">
+      <button class="${abaContrato==='contribuintes'?'ativa':''}" onclick="mudarAba('contribuintes')">Contribuintes</button>
+      <button class="${abaContrato==='planilha'?'ativa':''}" onclick="mudarAba('planilha')">Planilha</button>
+      <button class="${abaContrato==='despesas'?'ativa':''}" onclick="mudarAba('despesas')">Despesas</button>
+      <button class="${abaContrato==='orcamento'?'ativa':''}" onclick="mudarAba('orcamento')">Orçamento</button>
+    </div>
+    ${corpo}
+  </div>`;
+}
+
+/* =====================================================================
+   CONTRIBUINTES
+===================================================================== */
+function abaContribuintes(c){
+  let linhas = c.contribuintes.map(p=>`
+    <tr>
+      <td>${esc(p.nome)}</td>
+      <td>${esc(p.cpf)}</td>
+      <td><span class="tag">${esc(p.funcao)}</span></td>
+      <td>${esc(p.banco)}</td>
+      <td style="text-align:right;font-weight:700;">${brl(p.valorPagamento)}</td>
+      <td>${esc(p.pix)}</td>
+      <td style="text-align:center;white-space:nowrap;">
+        <button class="btn btn-mini btn-claro" onclick="modalContribuinte('${p.id}')">✏️</button>
+        <button class="btn btn-mini btn-vermelho" onclick="excluirContribuinte('${p.id}')">🗑</button>
+      </td>
+    </tr>`).join("");
+  if(!linhas) linhas = `<tr><td colspan="7" class="vazio">Nenhum contribuinte cadastrado.</td></tr>`;
+  return `
+    <h3 class="sec">Contribuintes</h3>
+    <div class="linha-acoes">
+      <button class="btn btn-amarelo" onclick="modalContribuinte()">➕ Criar novo contribuinte</button>
+    </div>
+    <div style="overflow-x:auto;">
+    <table class="tab-excel">
+      <thead><tr>
+        <th>Nome completo</th><th>CPF</th><th>Função</th><th>Conta do banco</th>
+        <th>Valor do pagamento</th><th>PIX</th><th>Ações</th>
+      </tr></thead>
+      <tbody>${linhas}</tbody>
+    </table>
+    </div>`;
+}
+function modalContribuinte(idEdit){
+  const c = getContrato();
+  const p = idEdit ? c.contribuintes.find(x=>x.id===idEdit) : null;
+  abrirModal(p ? "Editar Contribuinte" : "Novo Contribuinte", `
+    <div class="campo"><label>Nome completo</label><input id="cbNome" value="${p?esc(p.nome):""}"></div>
+    <div class="campo"><label>CPF</label><input id="cbCpf" value="${p?esc(p.cpf):""}" placeholder="000.000.000-00"></div>
+    <div class="campo"><label>Função</label>
+      <select id="cbFuncao">${FUNCOES.map(f=>`<option ${p&&p.funcao===f?"selected":""}>${f}</option>`).join("")}</select>
+    </div>
+    <div class="campo"><label>Conta do banco</label><input id="cbBanco" value="${p?esc(p.banco):""}" placeholder="Banco / agência / conta"></div>
+    <div class="campo"><label>Valor do pagamento (R$)</label><input id="cbValor" type="number" step="0.01" value="${p?p.valorPagamento:""}"></div>
+    <div class="campo"><label>PIX</label><input id="cbPix" value="${p?esc(p.pix):""}" placeholder="Chave PIX"></div>
+  `, `
+    <button class="btn btn-claro" onclick="fecharModal()">Fechar contribuinte</button>
+    <button class="btn btn-amarelo" onclick="salvarContribuinte('${idEdit||""}')">Salvar</button>
+  `);
+}
+function salvarContribuinte(idEdit){
+  const c = getContrato();
+  const dados = {
+    nome: document.getElementById("cbNome").value.trim(),
+    cpf: document.getElementById("cbCpf").value.trim(),
+    funcao: document.getElementById("cbFuncao").value,
+    banco: document.getElementById("cbBanco").value.trim(),
+    valorPagamento: parseFloat(document.getElementById("cbValor").value)||0,
+    pix: document.getElementById("cbPix").value.trim()
+  };
+  if(!dados.nome){ alert("Informe o nome completo."); return; }
+  if(idEdit){
+    Object.assign(c.contribuintes.find(x=>x.id===idEdit), dados);
+  }else{
+    c.contribuintes.push({ id: uid(), ...dados });
+  }
+  salvarDB(); fecharModal(); render();
+}
+function excluirContribuinte(id){
+  const c = getContrato();
+  if(!confirm("Excluir este contribuinte?")) return;
+  c.contribuintes = c.contribuintes.filter(x=>x.id!==id);
+  salvarDB(); render();
+}
+
+/* =====================================================================
+   PLANILHA (estilo Excel, com fórmulas)
+===================================================================== */
+const LINHAS_INICIAIS = 20, COLUNAS_INICIAIS = 8;
+
+function abaPlanilha(c){
+  if(planilhaAberta){
+    const pl = c.planilhas.find(p=>p.id===planilhaAberta);
+    if(pl) return telaPlanilhaEditor(pl);
+    planilhaAberta = null;
+  }
+  let cards = c.planilhas.map(p=>`
+    <div class="card" onclick="abrirPlanilha('${p.id}')">
+      <h4>📊 ${esc(p.nome)}</h4>
+      <p>${p.linhas} linhas × ${p.colunas} colunas</p>
+    </div>`).join("");
+  if(!cards) cards = `<div class="vazio">Nenhuma planilha criada.</div>`;
+  let anexos = listaAnexosHTML(c.anexosPlanilha, "removerAnexoPlanilha");
+  return `
+    <h3 class="sec">Planilhas</h3>
+    <div class="linha-acoes">
+      <button class="btn btn-amarelo" onclick="criarPlanilha()">➕ Criar planilha</button>
+      <label class="btn btn-claro" style="margin:0;">
+        📎 Anexar planilha <input type="file" hidden onchange="anexarArquivo(this,'planilha')">
+      </label>
+    </div>
+    <div class="cards">${cards}</div>
+    <h3 class="sec" style="margin-top:26px;">Planilhas anexadas</h3>
+    ${anexos}`;
+}
+function criarPlanilha(){
+  const nome = prompt("Nome da planilha:", "Nova planilha");
+  if(!nome) return;
+  const c = getContrato();
+  const pl = { id: uid(), nome, linhas: LINHAS_INICIAIS, colunas: COLUNAS_INICIAIS, celulas: {} };
+  c.planilhas.push(pl);
+  salvarDB();
+  planilhaAberta = pl.id;
+  render();
+}
+function abrirPlanilha(id){ planilhaAberta = id; render(); }
+function fecharPlanilha(){ planilhaAberta = null; render(); }
+function excluirPlanilha(){
+  const c = getContrato();
+  const pl = c.planilhas.find(p=>p.id===planilhaAberta);
+  if(!confirm(`Excluir a planilha "${pl.nome}"?`)) return;
+  c.planilhas = c.planilhas.filter(p=>p.id!==planilhaAberta);
+  planilhaAberta = null;
+  salvarDB(); render();
+}
+function telaPlanilhaEditor(pl){
+  return `
+    <h3 class="sec">📊 ${esc(pl.nome)}</h3>
+    <div class="linha-acoes">
+      <button class="btn btn-claro btn-mini" onclick="fecharPlanilha()">⬅ Fechar planilha</button>
+      <button class="btn btn-amarelo btn-mini" onclick="addLinhaPlanilha()">➕ Linha</button>
+      <button class="btn btn-amarelo btn-mini" onclick="addColunaPlanilha()">➕ Coluna</button>
+      <button class="btn btn-vermelho btn-mini" onclick="excluirPlanilha()">🗑 Excluir planilha</button>
+    </div>
+    <div class="grade-wrap" id="gradeWrap"></div>
+    <p class="dica">💡 Use fórmulas como no Excel: <b>=A1+B2</b>, <b>=A1*C3-10</b>, <b>=SOMA(A1:A10)</b>, <b>=MEDIA(B1:B5)</b>. Pressione Enter ou clique fora para calcular.</p>`;
+}
+function colNome(i){ // 0->A, 25->Z, 26->AA...
+  let s = "";
+  i++;
+  while(i>0){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); }
+  return s;
+}
+function montarGrade(){
+  const c = getContrato();
+  const pl = c.planilhas.find(p=>p.id===planilhaAberta);
+  if(!pl) return;
+  let html = `<table class="grade"><thead><tr><th class="rot-lin"></th>`;
+  for(let j=0;j<pl.colunas;j++) html += `<th>${colNome(j)}</th>`;
+  html += `</tr></thead><tbody>`;
+  for(let i=0;i<pl.linhas;i++){
+    html += `<tr><th class="rot-lin">${i+1}</th>`;
+    for(let j=0;j<pl.colunas;j++){
+      const ref = colNome(j)+(i+1);
+      const raw = pl.celulas[ref]||"";
+      const ehFormula = typeof raw==="string" && raw.startsWith("=");
+      const mostrado = ehFormula ? calcularCelula(pl, ref, new Set()) : raw;
+      html += `<td class="${ehFormula?'celula-formula':''}">
+        <input data-ref="${ref}" value="${esc(mostrado)}"
+          onfocus="focoCelula(this)" onblur="blurCelula(this)"
+          onkeydown="if(event.key==='Enter'){this.blur();}">
+      </td>`;
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody></table>`;
+  document.getElementById("gradeWrap").innerHTML = html;
+}
+function getPlanilhaAtiva(){
+  const c = getContrato();
+  return c ? c.planilhas.find(p=>p.id===planilhaAberta) : null;
+}
+function focoCelula(inp){
+  const pl = getPlanilhaAtiva();
+  const raw = pl.celulas[inp.dataset.ref];
+  if(raw !== undefined) inp.value = raw;   // mostra a fórmula original ao editar
+  inp.select();
+}
+function blurCelula(inp){
+  const pl = getPlanilhaAtiva();
+  const v = inp.value.trim();
+  if(v==="") delete pl.celulas[inp.dataset.ref];
+  else pl.celulas[inp.dataset.ref] = v;
+  salvarDB();
+  montarGrade(); // recalcula tudo
+}
+function addLinhaPlanilha(){ const pl=getPlanilhaAtiva(); pl.linhas+=5; salvarDB(); montarGrade(); }
+function addColunaPlanilha(){ const pl=getPlanilhaAtiva(); pl.colunas+=2; salvarDB(); montarGrade(); }
+
+/* --- motor de fórmulas --- */
+function valorCelula(pl, ref, visitados){
+  const raw = pl.celulas[ref];
+  if(raw===undefined || raw==="") return 0;
+  if(typeof raw==="string" && raw.startsWith("=")){
+    const r = calcularCelula(pl, ref, visitados);
+    const n = parseFloat(r);
+    return isNaN(n) ? 0 : n;
+  }
+  const n = parseFloat(String(raw).replace(",", "."));
+  return isNaN(n) ? 0 : n;
+}
+function expandirIntervalo(ini, fim){
+  const pa = parseRef(ini), pb = parseRef(fim);
+  if(!pa||!pb) return [];
+  const refs = [];
+  for(let c=Math.min(pa.col,pb.col); c<=Math.max(pa.col,pb.col); c++)
+    for(let l=Math.min(pa.lin,pb.lin); l<=Math.max(pa.lin,pb.lin); l++)
+      refs.push(colNome(c)+l);
+  return refs;
+}
+function parseRef(ref){
+  const m = /^([A-Z]+)([0-9]+)$/.exec(ref.toUpperCase());
+  if(!m) return null;
+  let col = 0;
+  for(const ch of m[1]) col = col*26 + (ch.charCodeAt(0)-64);
+  return { col: col-1, lin: parseInt(m[2]) };
+}
+function calcularCelula(pl, ref, visitados){
+  if(visitados.has(ref)) return "#CICLO!";
+  visitados.add(ref);
+  let expr = pl.celulas[ref].slice(1); // tira o "="
+  try{
+    // funções SOMA/SUM e MEDIA/AVERAGE sobre intervalos
+    expr = expr.replace(/(SOMA|SUM|MEDIA|AVERAGE)\(\s*([A-Za-z]+[0-9]+)\s*:\s*([A-Za-z]+[0-9]+)\s*\)/gi,
+      (t, fn, a, b)=>{
+        const refs = expandirIntervalo(a,b);
+        const vals = refs.map(r=>valorCelula(pl, r, new Set(visitados)));
+        const soma = vals.reduce((x,y)=>x+y,0);
+        if(/^(SOMA|SUM)$/i.test(fn)) return "("+soma+")";
+        return "("+(vals.length? soma/vals.length : 0)+")";
+      });
+    // referências simples de célula
+    expr = expr.replace(/[A-Za-z]+[0-9]+/g, r=>{
+      const p = parseRef(r);
+      if(!p) return "0";
+      return "("+valorCelula(pl, r.toUpperCase(), new Set(visitados))+")";
+    });
+    // vírgula decimal
+    expr = expr.replace(/,/g, ".");
+    // segurança: só permite números e operadores
+    if(!/^[0-9+\-*/().\s%]+$/.test(expr)) return "#ERRO!";
+    const res = Function('"use strict";return ('+expr+')')();
+    if(typeof res!=="number" || !isFinite(res)) return "#ERRO!";
+    return Math.round(res*10000)/10000;
+  }catch(e){
+    return "#ERRO!";
+  }
+}
+
+/* =====================================================================
+   DESPESAS e ORÇAMENTO (mesma estrutura, estilo planilha da foto)
+===================================================================== */
+function abaDespOrc(c, chave, titulo){
+  const bloco = c[chave];
+  let html = `
+    <h3 class="sec">${titulo}</h3>
+    <div class="linha-acoes">
+      <button class="btn btn-amarelo" onclick="modalNovaCategoria('${chave}')">➕ Criar ${chave==="despesas"?"despesa":"categoria"}</button>
+      <label class="btn btn-claro" style="margin:0;">
+        📎 Anexar planilha <input type="file" hidden onchange="anexarArquivo(this,'${chave}')">
+      </label>
+    </div>`;
+  bloco.categorias.forEach(cat=>{
+    html += tabelaCategoriaHTML(chave, cat);
+  });
+  html += `<h3 class="sec" style="margin-top:26px;">Planilhas anexadas</h3>`;
+  html += listaAnexosHTML(bloco.anexos, `removerAnexo_${chave}`);
+  return html;
+}
+function tabelaCategoriaHTML(chave, cat){
+  const total = cat.linhas.reduce((s,l)=>s+(Number(l.valor)||0),0);
+  let linhas = cat.linhas.map((l,i)=>`
+    <tr>
+      <td><input value="${esc(l.descricao)}" onchange="edLinha('${chave}','${cat.id}',${i},'descricao',this.value)"></td>
+      <td><input value="${esc(l.banco)}" onchange="edLinha('${chave}','${cat.id}',${i},'banco',this.value)"></td>
+      <td><input type="number" step="0.01" value="${l.valor}" style="text-align:right;" onchange="edLinha('${chave}','${cat.id}',${i},'valor',this.value)"></td>
+      <td><input type="date" value="${l.data}" onchange="edLinha('${chave}','${cat.id}',${i},'data',this.value)"></td>
+      <td><input value="${esc(l.obs)}" onchange="edLinha('${chave}','${cat.id}',${i},'obs',this.value)"></td>
+      <td style="text-align:center;"><button class="btn btn-mini btn-vermelho" onclick="delLinha('${chave}','${cat.id}',${i})">✕</button></td>
+    </tr>`).join("");
+  return `
+  <div style="margin:22px 0;border:2px solid var(--navy);border-radius:8px;overflow:hidden;">
+    <div class="faixa-navy" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>${esc(cat.nome)}</span>
+      <span>
+        <button class="btn btn-mini btn-amarelo" onclick="addLinha('${chave}','${cat.id}')">➕ Linha</button>
+        <button class="btn btn-mini btn-vermelho" onclick="delCategoria('${chave}','${cat.id}')">🗑</button>
+      </span>
+    </div>
+    <div style="overflow-x:auto;">
+    <table class="tab-excel">
+      <thead><tr>
+        <th style="width:26%;">Descrição</th><th style="width:16%;">Banco</th>
+        <th style="width:13%;">Valor</th><th style="width:14%;">Data</th>
+        <th>Observação</th><th style="width:46px;"></th>
+      </tr></thead>
+      <tbody>
+        ${linhas || `<tr><td colspan="6" class="vazio">Sem lançamentos.</td></tr>`}
+        <tr class="lin-total">
+          <td>TOTAL ${esc(cat.nome)}:</td><td></td>
+          <td style="text-align:right;">${brl(total)}</td><td colspan="3"></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+function getCategoria(chave, catId){
+  return getContrato()[chave].categorias.find(x=>x.id===catId);
+}
+function addLinha(chave, catId){
+  getCategoria(chave,catId).linhas.push({descricao:"",banco:"",valor:0,data:hojeISO(),obs:""});
+  salvarDB(); render();
+}
+function edLinha(chave, catId, i, campo, valor){
+  const l = getCategoria(chave,catId).linhas[i];
+  l[campo] = campo==="valor" ? (parseFloat(valor)||0) : valor;
+  salvarDB(); render();
+}
+function delLinha(chave, catId, i){
+  getCategoria(chave,catId).linhas.splice(i,1);
+  salvarDB(); render();
+}
+function delCategoria(chave, catId){
+  const cat = getCategoria(chave,catId);
+  if(!confirm(`Excluir a categoria "${cat.nome}" e todos os lançamentos?`)) return;
+  const bloco = getContrato()[chave];
+  bloco.categorias = bloco.categorias.filter(x=>x.id!==catId);
+  salvarDB(); render();
+}
+function modalNovaCategoria(chave){
+  abrirModal("Nova categoria", `
+    <div class="campo"><label>Nome da categoria</label><input id="ncatNome" placeholder="Ex: Despesas transporte"></div>
+  `, `
+    <button class="btn btn-claro" onclick="fecharModal()">Cancelar</button>
+    <button class="btn btn-amarelo" onclick="criarCategoria('${chave}')">Criar</button>
+  `);
+}
+function criarCategoria(chave){
+  const nome = document.getElementById("ncatNome").value.trim();
+  if(!nome){ alert("Informe o nome."); return; }
+  getContrato()[chave].categorias.push({id:uid(), nome, linhas:[]});
+  salvarDB(); fecharModal(); render();
+}
+function totalDespesasContrato(c){
+  return c.despesas.categorias.reduce((s,cat)=>
+    s + cat.linhas.reduce((x,l)=>x+(Number(l.valor)||0),0), 0);
+}
+
+/* ===================== ANEXOS (arquivos) ===================== */
+function anexarArquivo(input, destino){
+  const f = input.files[0];
+  if(!f) return;
+  if(f.size > 4*1024*1024){ alert("Arquivo muito grande (máx. 4 MB para o armazenamento local)."); input.value=""; return; }
+  const leitor = new FileReader();
+  leitor.onload = ()=>{
+    const anexo = { id: uid(), nome: f.name, tipo: f.type, dataUrl: leitor.result, data: hojeISO() };
+    const c = getContrato();
+    if(destino==="planilha") c.anexosPlanilha.push(anexo);
+    else c[destino].anexos.push(anexo);
+    try{ salvarDB(); }catch(e){ alert("Espaço de armazenamento local cheio. Remova anexos antigos."); return; }
+    render();
+  };
+  leitor.readAsDataURL(f);
+}
+function listaAnexosHTML(anexos, fnRemover){
+  if(!anexos || !anexos.length) return `<div class="vazio">Nenhum arquivo anexado.</div>`;
+  return `<ul class="lista-anexos">` + anexos.map(a=>`
+    <li>📄 <a href="${a.dataUrl}" download="${esc(a.nome)}">${esc(a.nome)}</a>
+      <span style="color:#999;font-size:.75rem;">(${dataBR(a.data)})</span>
+      <button class="btn btn-mini btn-vermelho" style="margin-left:auto;" onclick="${fnRemover}('${a.id}')">✕</button>
+    </li>`).join("") + `</ul>`;
+}
+function removerAnexoPlanilha(id){
+  const c = getContrato();
+  c.anexosPlanilha = c.anexosPlanilha.filter(a=>a.id!==id);
+  salvarDB(); render();
+}
+function removerAnexo_despesas(id){
+  const c = getContrato();
+  c.despesas.anexos = c.despesas.anexos.filter(a=>a.id!==id);
+  salvarDB(); render();
+}
+function removerAnexo_orcamento(id){
+  const c = getContrato();
+  c.orcamento.anexos = c.orcamento.anexos.filter(a=>a.id!==id);
+  salvarDB(); render();
+}
+
+/* =====================================================================
+   APORTE (registro permanente, não apagável)
+===================================================================== */
+function telaAporte(){
+  const linhas = [...db.aportes].reverse().map(a=>`
+    <tr>
+      <td>${esc(a.quem)}</td>
+      <td>${dataBR(a.data)}</td>
+      <td style="text-align:right;font-weight:700;">${brl(a.valor)}</td>
+      <td style="color:#999;font-size:.75rem;">registrado em ${new Date(a.ts).toLocaleString("pt-BR")}</td>
+    </tr>`).join("");
+  const total = db.aportes.reduce((s,a)=>s+a.valor,0);
+  return `
+  <div class="painel">
+    <div class="painel-titulo">Aporte</div>
+    <div class="aviso-fixo">🔒 Os aportes ficam <b>registrados permanentemente</b> e <b>não podem ser apagados</b>.</div>
+    <h3 class="sec">Registrar novo aporte</h3>
+    <div class="grid-form">
+      <div class="campo"><label>Quem fez</label><input id="apQuem" placeholder="Nome de quem fez o aporte"></div>
+      <div class="campo"><label>Data</label><input id="apData" type="date" value="${hojeISO()}"></div>
+      <div class="campo"><label>Valor (R$)</label><input id="apValor" type="number" step="0.01" placeholder="0,00"></div>
+      <div class="campo"><label>&nbsp;</label><button class="btn btn-amarelo" style="width:100%;" onclick="registrarAporte()">Registrar Aporte</button></div>
+    </div>
+    <h3 class="sec">Registro de aportes</h3>
+    <div style="overflow-x:auto;">
+    <table class="tab-excel">
+      <thead><tr><th>Quem fez</th><th>Data</th><th>Valor</th><th>Registro</th></tr></thead>
+      <tbody>
+        ${linhas || `<tr><td colspan="4" class="vazio">Nenhum aporte registrado.</td></tr>`}
+        <tr class="lin-total"><td>TOTAL DE APORTES:</td><td></td><td style="text-align:right;">${brl(total)}</td><td></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+function registrarAporte(){
+  const quem = document.getElementById("apQuem").value.trim();
+  const data = document.getElementById("apData").value;
+  const valor = parseFloat(document.getElementById("apValor").value);
+  if(!quem || !data || !valor || valor<=0){ alert("Preencha quem fez, a data e um valor válido."); return; }
+  if(!confirm(`Confirmar aporte de ${brl(valor)} feito por ${quem}?\n\nEste registro NÃO poderá ser apagado.`)) return;
+  db.aportes.push({ id: uid(), quem, data, valor, ts: Date.now() });
+  salvarDB(); render();
+}
+
+/* =====================================================================
+   FINANCEIRO
+===================================================================== */
+function telaFinanceiro(){
+  // resumo por contrato
+  let linhasContratos = db.contratos.map(c=>{
+    const desp = totalDespesasContrato(c);
+    const ganho = c.valor - desp;
+    return `<tr>
+      <td>${esc(c.nome)}</td>
+      <td style="text-align:right;">${brl(c.valor)}</td>
+      <td style="text-align:right;color:var(--danger);">${brl(desp)}</td>
+      <td style="text-align:right;font-weight:800;color:${ganho>=0?'var(--ok)':'var(--danger)'};">${brl(ganho)}</td>
+    </tr>`;
+  }).join("");
+  if(!linhasContratos) linhasContratos = `<tr><td colspan="4" class="vazio">Nenhum contrato cadastrado.</td></tr>`;
+  const totValor = db.contratos.reduce((s,c)=>s+c.valor,0);
+  const totDesp = db.contratos.reduce((s,c)=>s+totalDespesasContrato(c),0);
+
+  // aportes do mês atual
+  const agora = new Date();
+  const mesAtual = `${agora.getFullYear()}-${String(agora.getMonth()+1).padStart(2,"0")}`;
+  const aportesMes = db.aportes.filter(a=>a.data && a.data.startsWith(mesAtual));
+  const totalMes = aportesMes.reduce((s,a)=>s+a.valor,0);
+
+  // percentual por pessoa
+  const porPessoa = {};
+  aportesMes.forEach(a=>{ porPessoa[a.quem] = (porPessoa[a.quem]||0) + a.valor; });
+  const pessoas = Object.entries(porPessoa).sort((a,b)=>b[1]-a[1]);
+  let barras = pessoas.map(([nome,v],i)=>{
+    const pct = totalMes ? (v/totalMes*100) : 0;
+    let selo = "";
+    if(pessoas.length>1 && i===0) selo = ` <span class="tag" style="background:var(--ok);color:#fff;">maior</span>`;
+    if(pessoas.length>1 && i===pessoas.length-1) selo = ` <span class="tag" style="background:var(--danger);color:#fff;">menor</span>`;
+    return `<div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;color:var(--navy);">
+        <span>${esc(nome)}${selo}</span><span>${brl(v)} — ${pct.toFixed(1)}%</span>
+      </div>
+      <div class="barra-wrap"><div class="barra" style="width:${Math.max(pct,6)}%;">${pct.toFixed(0)}%</div></div>
+    </div>`;
+  }).join("");
+  if(!barras) barras = `<div class="vazio">Nenhum aporte registrado neste mês.</div>`;
+
+  const nomeMes = agora.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  return `
+  <div class="painel">
+    <div class="painel-titulo">Financeiro</div>
+    <div class="kpis" style="margin-top:18px;">
+      <div class="kpi"><div class="rotulo">Contratos</div><div class="num">${db.contratos.length}</div></div>
+      <div class="kpi"><div class="rotulo">Valor total dos contratos</div><div class="num">${brl(totValor)}</div></div>
+      <div class="kpi"><div class="rotulo">Total de despesas</div><div class="num">${brl(totDesp)}</div></div>
+      <div class="kpi"><div class="rotulo">Aportes em ${nomeMes}</div><div class="num">${aportesMes.length} — ${brl(totalMes)}</div></div>
+    </div>
+
+    <h3 class="sec">Resumo de ganho por contrato</h3>
+    <div style="overflow-x:auto;">
+    <table class="tab-excel">
+      <thead><tr><th>Contrato</th><th>Valor do contrato</th><th>Despesas</th><th>Ganho</th></tr></thead>
+      <tbody>
+        ${linhasContratos}
+        <tr class="lin-total">
+          <td>TOTAL GERAL:</td>
+          <td style="text-align:right;">${brl(totValor)}</td>
+          <td style="text-align:right;">${brl(totDesp)}</td>
+          <td style="text-align:right;">${brl(totValor-totDesp)}</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3 class="sec">Aportes de ${nomeMes} — quem deu mais e menos</h3>
+    ${barras}
+  </div>`;
+}
+</script>
+</body>
+</html>
